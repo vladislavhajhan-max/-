@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Будешь моей половинкой?</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #fff0f3;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .container {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(255, 75, 110, 0.15);
+            max-width: 90%;
+            width: 380px;
+            z-index: 10;
+        }
+
+        h1 {
+            color: #ff4b6e;
+            font-size: 1.6rem;
+            margin-bottom: 2rem;
+            line-height: 1.2;
+        }
+
+        /* Улучшенная рамка-сердечко */
+        .heart-frame {
+            width: 260px;
+            height: 230px;
+            margin: 0 auto 2.5rem;
+            background-color: #ff4b6e;
+            /* Более точная SVG маска для идеальной формы сердца */
+            clip-path: url(#heart-mask);
+            -webkit-clip-path: path('M130,230 C130,230 260,140 260,70 C260,20 200,-10 160,20 C145,30 135,45 130,55 C125,45 115,30 100,20 C60,-10 0,20 0,70 C0,140 130,230 130,230 Z');
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: heartbeat 1.5s infinite ease-in-out;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        .heart-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Выравнивание кнопок */
+        .buttons-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            min-height: 60px;
+            position: relative;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        #yes-btn {
+            background-color: #ff4b6e;
+            color: white;
+            order: 1;
+        }
+
+        #yes-btn:hover {
+            transform: scale(1.1);
+            background-color: #ff2a54;
+        }
+
+        #no-btn {
+            background-color: #f8f9fa;
+            color: #666;
+            order: 2;
+            z-index: 100;
+        }
+
+        /* Экран успеха */
+        #success-screen {
+            display: none;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Скрытый SVG для clip-path в некоторых браузерах */
+        .svg-defs {
+            position: absolute;
+            width: 0;
+            height: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SVG маска для более надежного отображения сердца -->
+    <svg class="svg-defs">
+        <defs>
+            <clipPath id="heart-mask" clipPathUnits="objectBoundingBox">
+                <path d="M0.5,1 C0.5,1,1,0.609,1,0.304 C1,0.087,0.769,-0.043,0.615,0.087 C0.558,0.13,0.519,0.196,0.5,0.239 C0.481,0.196,0.442,0.13,0.385,0.087 C0.231,-0.043,0,0.087,0,0.304 C0,0.609,0.5,1,0.5,1 Z" />
+            </clipPath>
+        </defs>
+    </svg>
+
+    <div class="container">
+        <div id="question-screen">
+            <h1>Будешь моей половинкой?</h1>
+            <div class="heart-frame">
+                <img src="1000125536.jpg" alt="Фото 1" onerror="this.src='https://via.placeholder.com/300x300/ff4b6e/ffffff?text=Фото+1'">
+            </div>
+            <div class="buttons-container" id="btns-area">
+                <button id="yes-btn">Да</button>
+                <button id="no-btn">Нет</button>
+            </div>
+        </div>
+
+        <div id="success-screen" class="fade-in">
+            <h1>УРА!!! ❤️</h1>
+            <div class="heart-frame">
+                <img src="1000125537.jpg" alt="Фото 2" onerror="this.src='https://via.placeholder.com/300x300/ff4b6e/ffffff?text=Фото+2'">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('no-btn');
+        const yesBtn = document.getElementById('yes-btn');
+        const questionScreen = document.getElementById('question-screen');
+        const successScreen = document.getElementById('success-screen');
+        const btnsArea = document.getElementById('btns-area');
+        
+        const phrases = [
+            "Упс!", "Не повезло", "Одумайся!", "Ой!", 
+            "Попробую еще", "Подумай получше", 
+            "Не вышло", "Увы", "Хватит :)"
+        ];
+
+        function moveButton() {
+            // Кнопка становится "плавающей" только после первого взаимодействия
+            noBtn.style.position = 'fixed';
+            
+            const padding = 20;
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth - padding * 2) + padding;
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight - padding * 2) + padding;
+            
+            noBtn.style.left = `${x}px`;
+            noBtn.style.top = `${y}px`;
+            
+            const randomPhrase = phrases[Math.floor(Math.random() * phrases.length)];
+            noBtn.innerText = randomPhrase;
+        }
+
+        noBtn.addEventListener('mouseover', moveButton);
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            moveButton();
+        });
+
+        yesBtn.addEventListener('click', () => {
+            questionScreen.style.display = 'none';
+            successScreen.style.display = 'block';
+            
+            // Салют из сердец
+            const end = Date.now() + (10 * 1000);
+            const colors = ['#ff4b6e', '#ff85a1', '#ffb3c1'];
+
+            (function frame() {
+              confetti({
+                particleCount: 3,
+                angle: 60,
+                spread: 55,
+                origin: { x: 0 },
+                colors: colors
+              });
+              confetti({
+                particleCount: 3,
+                angle: 120,
+                spread: 55,
+                origin: { x: 1 },
+                colors: colors
+              });
+
+              if (Date.now() < end) {
+                requestAnimationFrame(frame);
+              }
+            }());
+        });
+    </script>
+</body>
+</html>
+
